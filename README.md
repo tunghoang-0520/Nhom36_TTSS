@@ -1,2 +1,50 @@
 # Nhom36_TTSS
-Tính toán song song 
+
+Đồ án môn Lập trình Tính toán Song song.
+
+## Project 1: Tích vô hướng của hai vector (`project1_vector_dot`)
+
+### Quy ước
+- Kiểu dữ liệu: `double`, sai số cho phép: `10^-6`.
+- Dữ liệu đầu vào: sinh bằng chương trình `sinh_dl` và lưu trong thư mục `project1_vector_dot/data/` theo định dạng:
+  - Dòng 1: số nguyên dương `N` (kích thước vector).
+  - Dòng 2: `N` phần tử của vector `a` (phân phối đều trong `[-10.0, 10.0]`, độ chính xác 17 chữ số).
+  - Dòng 3: `N` phần tử của vector `b`.
+- Phạm vi đo thời gian: tách riêng thời gian tính toán (`time_ms`), thời gian đọc file (`io_ms`) và tổng thời gian (`total_ms`).
+- Định dạng kết quả đầu ra:
+  ```text
+  ket_qua = <gia_tri_phep_toan>
+  time_ms = <thoi_gian_tinh_toan>
+  io_ms = <thoi_gian_doc_file>
+  total_ms = <tong_thoi_gian>
+  ```
+
+### Biên dịch (chạy trong thư mục `project1_vector_dot/`)
+```bash
+g++ -O3 -std=c++17 -Wall -Wextra src/sinh_dl.cpp -o build/sinh_dl
+g++ -O3 -std=c++17 -Wall -Wextra src/main.cpp src/dot_seq.cpp -o build/seq_dot
+g++ -O3 -std=c++17 -Wall -Wextra -fopenmp src/main.cpp src/dot_omp.cpp -o build/par_dot
+```
+*(Tạo trước thư mục `build/` nếu chưa có; trên Windows MinGW trình biên dịch tự thêm đuôi `.exe`.)*
+
+### Cú pháp chạy chương trình (CLI)
+- Sinh dữ liệu:
+  ```bash
+  ./build/sinh_dl <N> <seed> <file_output>
+  ```
+- Bản tuần tự:
+  ```bash
+  ./build/seq_dot <file_input>
+  ```
+- Bản song song (OpenMP):
+  ```bash
+  ./build/par_dot <file_input> <num_threads>
+  ```
+
+### Ví dụ chạy thử
+```bash
+cd project1_vector_dot
+./build/sinh_dl 100000 42 data/vec_100k.txt
+./build/seq_dot data/vec_100k.txt
+./build/par_dot data/vec_100k.txt 4
+```
