@@ -1,86 +1,96 @@
 #include "sieve.hpp"
+#include <algorithm>  // min, max
+#include <cmath>      // sqrt
+#include <stdexcept>  // invalid_argument
 
-#include <algorithm>
-#include <cmath>
-#include <stdexcept>
-
-std::vector<int64_t> generate_base_primes(int64_t limit) {
-    if (limit < 2) return {};
-
-    std::vector<uint8_t> is_prime(static_cast<size_t>(limit + 1), 1);
-    is_prime[0] = is_prime[1] = 0;
-
-    for (int64_t p = 2; p * p <= limit; ++p) {
-        if (is_prime[static_cast<size_t>(p)]) {
-            for (int64_t m = p * p; m <= limit; m += p) {
-                is_prime[static_cast<size_t>(m)] = 0;
-            }
-        }
-    }
-
-    std::vector<int64_t> primes;
-    for (int64_t i = 2; i <= limit; ++i) {
-        if (is_prime[static_cast<size_t>(i)]) primes.push_back(i);
-    }
-    return primes;
+std::vector<int> generate_base_primes(int limit) {
+    return sieve_basic_primes(limit);
 }
 
 void sieve_segment(
-    int64_t L,
-    int64_t R,
-    const std::vector<int64_t>& base_primes,
-    std::vector<uint8_t>& is_prime
+    int L,
+    int R,
+    const std::vector<int>& base_primes,
+    std::vector<char>& is_prime
 ) {
     if (L < 2 || L > R) {
         throw std::invalid_argument("sieve_segment: invalid [L, R]");
     }
 
-    const size_t len = static_cast<size_t>(R - L + 1);
-    is_prime.assign(len, 1);
-    uint8_t* buf = is_prime.data();
+    int length = R - L + 1;
+    is_prime.assign(length, 1); // array of length elements filled with 1s
 
-    for (int64_t p : base_primes) {
-        const int64_t p2 = p * p;
-        if (p2 > R) break;
+    for (int p : base_primes) {
+        long long square = 1LL * p * p;
+        if (square > R) {
+            break;
+        }
 
-        const int64_t start = std::max(p2, ((L + p - 1) / p) * p);
-        const size_t step = static_cast<size_t>(p);
-        for (size_t i = static_cast<size_t>(start - L); i < len; i += step) {
-            buf[i] = 0;
+        long long first_multiple = ((1LL * L + p - 1) / p) * p;
+        long long start = std::max(square, first_multiple);
+
+        for (long long number = start; number <= R; number += p) {
+            int index = static_cast<int>(number - L);
+            is_prime[index] = 0;
         }
     }
 }
 
-int64_t segmented_sieve_seq(
-    int64_t N,
-    int64_t segment_size,
-    std::vector<int64_t>* out_primes
+int sieve_segments_seq(
+    int N,
+    int segment_size,
+    const std::vector<int>& base_primes,
+    std::vector<int>* out_primes
 ) {
     if (segment_size <= 0) {
-        throw std::invalid_argument("segment_size must be > 0");
+        throw std::invalid_argument("segment_size must be greater than 0");
     }
-    if (out_primes) out_primes->clear();
-    if (N < 2) return 0;
 
-    const auto base = generate_base_primes(static_cast<int64_t>(std::sqrt(static_cast<double>(N))));
-    std::vector<uint8_t> is_prime;
-    is_prime.reserve(static_cast<size_t>(segment_size));
+    if (out_primes != nullptr) {
+        out_primes->clear();
+    }
 
-    int64_t count = 0;
-    for (int64_t L = 2; L <= N; L += segment_size) {
-        const int64_t R = std::min(L + segment_size - 1, N);
-        sieve_segment(L, R, base, is_prime);
+    std::vector<char> is_prime;
+    int count = 0;
+    int L = 2;
 
-        if (!out_primes) {
-            count += std::count(is_prime.begin(), is_prime.end(), uint8_t{1});
-        } else {
-            for (size_t i = 0; i < is_prime.size(); ++i) {
-                if (is_prime[i]) {
-                    ++count;
-                    out_primes->push_back(L + static_cast<int64_t>(i));
+    while (L <= N) {
+        int length = std::min(segment_size, N - L + 1);
+        int R = L + (length - 1);
+
+        sieve_segment(L, R, base_primes, is_prime);
+
+        for (int i = 0; i < length; ++i) {
+            if (is_prime[i] == 1) {
+                ++count;
+
+                if (out_primes != nullptr) {
+                    out_primes->push_back(L + i);
                 }
             }
         }
+        if (R == N) {
+            break;
+        }
+        L = R + 1;
     }
     return count;
+}
+
+int segmented_sieve_seq(
+    int N,
+    int segment_size,
+    std::vector<int>* out_primes
+) {
+    if (segment_size <= 0) {
+        throw std::invalid_argument("segment_size must be greater than 0");
+    }
+
+    int limit = 0;
+    if (N >= 2) {
+        limit = static_cast<int>(std::sqrt(N));
+    }
+
+    std::vector<int> base_primes = generate_base_primes(limit);
+    return sieve_segments_seq(N, segment_size, base_primes, out_primes);
 }

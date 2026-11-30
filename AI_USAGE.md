@@ -12,5 +12,29 @@
 - Kiểm chứng: Biên dịch với `g++ -O3 -std=c++17 -Wall -Wextra` không lỗi, không cảnh báo; chạy thử sinh dữ liệu với `N = 100,000` và `N = 1,000,000` (`seed = 42`), đối chiếu đọc lại bằng `seq_dot` và `par_dot` (sai số `<= 10^-9`, đạt ngưỡng `< 10^-6`), đồng thời kiểm thử các trường hợp lỗi đầu vào (`N = -5`, `seed = -1`, thiếu tham số).
 - Commit/issue liên quan: Nhánh `feat/p1-dot-seq` (cập nhật mã commit sau khi commit/PR).
 
+### 2
+- Thời gian: 30/11/2026.
+- Người sử dụng: Nguyễn Thiện Nhân (TV3).
+- Công cụ/mô hình: OpenAI Codex.
+- Mục đích: Kiểm thử tính đúng của tích vô hướng tuần tự và OpenMP trong Project 1.
+- Prompt hoặc tóm tắt prompt: Viết 7 ca test theo ma trận đầu vào và đáp án do người dùng cung cấp, chạy 16 phép đối chiếu, kiểm tra mã thoát khi đổi đáp án ca 4 từ 20 thành 19 rồi khôi phục.
+- Kết quả: Bộ test C++17 và script PowerShell gọi trực tiếp hai hàm hiện có.
+- Phần đã sử dụng: Mã do Codex hỗ trợ viết trong `project1_vector_dot/test/test_dot.cpp`, `project1_vector_dot/script/test_dot.ps1` và hướng dẫn chạy test trong README.
+- Chỉnh sửa của nhóm: TV3 chốt 7 ca, đáp án, số luồng và ngưỡng sai số tuyệt đối `1e-6`.
+- Kiểm chứng: Chạy `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project1_vector_dot\script\test_dot.ps1` với MinGW g++ 16.2.0, OpenMP và `-DNDEBUG`. Bản chính thức đạt 16/16, mã thoát 0. Khi đổi đáp án ca 4 thành 19, cả hai hàm trả 20 và báo FAIL, còn 14/16, mã thoát 1. Sau khi khôi phục 20, chạy lại đạt 16/16, mã thoát 0.
+- Commit/issue liên quan: Nhánh `test/p1-dot`, từ `5f19d5d`.
+
+### 3
+- Thời gian: 30/11/2026.
+- Người sử dụng: Nguyễn Thiện Nhân (TV3).
+- Công cụ/mô hình: OpenAI Codex.
+- Mục đích: Học quy trình benchmark tích vô hướng và tự chạy thí nghiệm trên máy đo.
+- Prompt hoặc tóm tắt prompt: Hướng dẫn từng bước cách chạy chương trình tuần tự/OpenMP, tách kết quả PowerShell, ghi CSV, mở rộng từ một kích thước lên ba kích thước và tính median, min–max, speedup, efficiency. Hỗ trợ ghi lại cách đo và đóng góp của TV3.
+- Phần TV3 trực tiếp thực hiện: Biên dịch ba chương trình C++, sinh dữ liệu và chạy thử hai phiên bản trên cùng đầu vào trong VS Code. Tự áp dụng mẫu lọc `time_ms` để lấy và chuyển `io_ms` thành số. Tạo file script và thực hành ghép kết quả tuần tự/OpenMP thành CSV thử theo hướng dẫn. Chạy các bản script trên máy đo, kiểm tra số lượt 10, 20 và 60 qua Terminal, chạy script tổng hợp, xem bảng 12 cấu hình và lưu hai CSV vào `results/`.
+- Phần AI hỗ trợ và đã sử dụng: Đưa mẫu PowerShell đơn giản để gọi chương trình, đọc đầu ra và tạo dòng CSV. Cung cấp các bản mã mở rộng cho `benchmark_dot.ps1` và mã `summarize_dot.ps1`, gồm ma trận kích thước/luồng, vòng lặp, thiết lập PATH MinGW, kiểm tra mã thoát và sai số, ghi CSV, nhóm dữ liệu và tính thống kê. Hướng dẫn tạo thư mục `results/` và sao chép các CSV, rồi hỗ trợ rà soát số liệu và soạn ghi chú đo, README và mục đóng góp.
+- Kết quả: Hai script PowerShell, một CSV gốc 60 lượt, một CSV tóm tắt 12 cấu hình và tài liệu tái lập. Các số đo do chương trình chạy trên máy của TV3.
+- Kiểm chứng: TV3 chạy hai bản trên cùng file thử, thấy kết quả tích vô hướng khớp, rồi xác nhận mỗi cấu hình có 5 lượt trong CSV cuối. Codex đối chiếu hai file trong `results/` với bản sinh trong `build/`, kiểm tra đủ 60 kết quả trong sai số `1e-6` và tính lại min, median, max, speedup, efficiency cho bảng 12 dòng từ CSV gốc.
+- Commit/issue liên quan: Nhánh `feat/p1-dot-benchmark`, mốc mã nguồn `1e06454`.
+
 ## Tuyên bố
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp.
