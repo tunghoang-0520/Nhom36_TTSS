@@ -48,3 +48,13 @@ cd project1_vector_dot
 ./build/seq_dot data/vec_100k.txt
 ./build/par_dot data/vec_100k.txt 4
 ```
+
+### Kiểm thử tính đúng
+
+Từ thư mục gốc repo trên Windows, với `g++` (MinGW có OpenMP) trong `PATH`, chạy:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project1_vector_dot\script\test_dot.ps1
+```
+
+Bộ test chạy 7 ca với 16 phép kiểm tra cho `dot_seq` và `dot_omp`, dùng sai số tuyệt đối `1e-6` cho các kết quả số. Script trả mã khác 0 nếu build hoặc kiểm thử thất bại.
