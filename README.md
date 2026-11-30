@@ -48,3 +48,28 @@ cd project1_vector_dot
 ./build/seq_dot data/vec_100k.txt
 ./build/par_dot data/vec_100k.txt 4
 ```
+
+### Kiểm thử tính đúng
+
+Từ thư mục gốc repo trên Windows, với `g++` (MinGW có OpenMP) trong `PATH`, chạy:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project1_vector_dot\script\test_dot.ps1
+```
+
+Bộ test chạy 7 ca với 16 phép kiểm tra cho `dot_seq` và `dot_omp`, dùng sai số tuyệt đối `1e-6` cho các kết quả số. Script trả mã khác 0 nếu build hoặc kiểm thử thất bại.
+
+### Benchmark và tổng hợp số đo
+
+Từ thư mục `project1_vector_dot`, chạy trong Windows PowerShell có MinGW `g++` hỗ trợ OpenMP:
+
+```powershell
+New-Item -ItemType Directory -Force .\build | Out-Null
+g++ -O3 -std=c++17 src/sinh_dl.cpp -o build/sinh_dl.exe
+g++ -O3 -std=c++17 src/main.cpp src/dot_seq.cpp -o build/seq_dot.exe
+g++ -O3 -std=c++17 -fopenmp src/main.cpp src/dot_omp.cpp -o build/par_dot.exe
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\benchmark_dot.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\summarize_dot.ps1
+```
+
+Script đo sinh đầu vào theo seed 42, chạy 5 lượt cho mỗi cấu hình và ghi 60 dòng vào `build/benchmark_raw.csv`. Script tổng hợp đọc file đó để tạo `build/benchmark_summary.csv` với 12 dòng. Có thể chạy riêng script tổng hợp khi file số đo gốc đã có. Bản số liệu dùng cho báo cáo và môi trường đo nằm trong [results](project1_vector_dot/results/benchmark_notes.md).
