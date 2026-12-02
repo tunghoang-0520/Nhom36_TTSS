@@ -1,10 +1,14 @@
 #include "sieve.hpp"
+#include <stdexcept>
 
 namespace {
 std::vector<std::uint8_t> build_prime_flag(std::int64_t n) {
     std::vector<std::uint8_t> flag;
     if (n < 2) {
         return flag;
+    }
+    if (static_cast<std::uint64_t>(n) >= flag.max_size()) {
+        throw std::length_error("Basic sieve exceeds flag capacity");
     }
     flag.assign(n + 1, 1);
     flag[0] = flag[1] = 0;
