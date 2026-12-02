@@ -1,9 +1,10 @@
 #pragma once
+#include <cstdint>
 #include <vector>
 
 // Basic sieve
-std::vector<int> sieve_basic_primes(int n);
-int sieve_basic_count(int n);
+std::vector<std::int64_t> sieve_basic_primes(std::int64_t n);
+std::int64_t sieve_basic_count(std::int64_t n);
 
 // Segmented sieve sequential
 std::vector<int> generate_base_primes(int limit);
