@@ -7,23 +7,23 @@ std::vector<std::int64_t> sieve_basic_primes(std::int64_t n);
 std::int64_t sieve_basic_count(std::int64_t n);
 
 // Segmented sieve sequential
-std::vector<int> generate_base_primes(int limit);
+std::vector<std::int64_t> generate_base_primes(std::int64_t limit);
 void sieve_segment(
-    int L,
-    int R,
-    const std::vector<int>& base_primes,
-    std::vector<char>& is_prime
+    std::int64_t L,
+    std::int64_t R,
+    const std::vector<std::int64_t>& base_primes,
+    std::vector<std::uint8_t>& is_prime
 );
 
-int sieve_segments_seq(
-    int N,
-    int segment_size,
-    const std::vector<int>& base_primes,
-    std::vector<int>* out_primes = nullptr
+std::int64_t sieve_segments_seq(
+    std::int64_t N,
+    std::int64_t segment_size,
+    const std::vector<std::int64_t>& base_primes,
+    std::vector<std::int64_t>* out_primes = nullptr
 );
 
-int segmented_sieve_seq(
-    int N,
-    int segment_size,
-    std::vector<int>* out_primes = nullptr
+std::int64_t segmented_sieve_seq(
+    std::int64_t N,
+    std::int64_t segment_size,
+    std::vector<std::int64_t>* out_primes = nullptr
 );
