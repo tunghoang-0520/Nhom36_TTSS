@@ -25,7 +25,6 @@ g++ -O3 -std=c++17 -Wall -Wextra src/sinh_dl.cpp -o build/sinh_dl
 g++ -O3 -std=c++17 -Wall -Wextra src/main.cpp src/dot_seq.cpp -o build/seq_dot
 g++ -O3 -std=c++17 -Wall -Wextra -fopenmp src/main.cpp src/dot_omp.cpp -o build/par_dot
 ```
-*(Tạo trước thư mục `build/` nếu chưa có; trên Windows MinGW trình biên dịch tự thêm đuôi `.exe`.)*
 
 ### Cú pháp chạy chương trình (CLI)
 - Sinh dữ liệu:
@@ -73,3 +72,37 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\summarize_dot.p
 ```
 
 Script đo sinh đầu vào theo seed 42, chạy 5 lượt cho mỗi cấu hình và ghi 60 dòng vào `build/benchmark_raw.csv`. Script tổng hợp đọc file đó để tạo `build/benchmark_summary.csv` với 12 dòng. Có thể chạy riêng script tổng hợp khi file số đo gốc đã có. Bản số liệu dùng cho báo cáo và môi trường đo nằm trong [results](project1_vector_dot/results/benchmark_notes.md).
+
+## Project 2: Sàng số nguyên tố phân đoạn (`project2_segmented_sieve`)
+
+### Quy ước
+- Kiểu dữ liệu: `std::int64_t` cho cận `N`, kích thước đoạn `segment_size` và số nguyên tố; `std::uint8_t` cho mảng đánh dấu `is_prime`.
+- Thành phần mã nguồn trong `project2_segmented_sieve/src/`:
+  - `sieve_basic.cpp`: sàng cơ bản (`sieve_basic_primes`, `sieve_basic_count`).
+  - `sieve_seq.cpp`, `main_seq.cpp`: sàng phân đoạn tuần tự.
+  - `sieve_omp.cpp`, `main_omp.cpp`: sàng phân đoạn song song bằng OpenMP.
+
+### Biên dịch (chạy trong thư mục `project2_segmented_sieve/`)
+```powershell
+New-Item -ItemType Directory -Force .\build | Out-Null
+g++ -O3 -std=c++17 -Wall -Wextra src/main_seq.cpp src/sieve_seq.cpp src/sieve_basic.cpp -o build/sieve_seq.exe
+g++ -O3 -std=c++17 -Wall -Wextra -fopenmp src/main_omp.cpp src/sieve_omp.cpp src/sieve_seq.cpp src/sieve_basic.cpp -o build/sieve_omp.exe
+```
+
+### Cú pháp chạy chương trình (CLI)
+- Bản tuần tự:
+  ```powershell
+  .\build\sieve_seq.exe [N] [segment_size]
+  ```
+- Bản song song (OpenMP):
+  ```powershell
+  .\build\sieve_omp.exe [N] [segment_size] [num_threads]
+  ```
+
+### Ví dụ chạy thử
+```powershell
+cd project2_segmented_sieve
+.\build\sieve_seq.exe 10000000 32768
+.\build\sieve_omp.exe 10000000 32768 4
+```
+
