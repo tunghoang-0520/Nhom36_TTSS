@@ -7,7 +7,8 @@ $compiler = (Get-Command g++ -CommandType Application -ErrorAction Stop).Source
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 & $compiler -std=c++17 -O2 -fopenmp -Wall -Wextra (
     Join-Path $project 'test/test_sieve.cpp'
-) (Join-Path $project 'src/sieve_basic.cpp') (Join-Path $project 'src/sieve_seq.cpp') -o $binary
+) (Join-Path $project 'src/sieve_basic.cpp') (Join-Path $project 'src/sieve_seq.cpp') `
+    (Join-Path $project 'src/sieve_omp.cpp') -o $binary
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
