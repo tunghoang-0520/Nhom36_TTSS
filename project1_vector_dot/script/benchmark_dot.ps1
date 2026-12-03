@@ -28,7 +28,7 @@ function Read-DotOutput {
     return $values
 }
 
-$sizes = @(100000, 500000, 1000000)
+$sizes = @(100000, 500000, 1000000, 2000000, 5000000)
 $seed = 42
 $configs = @(
     @{ variant = 'sequential'; threads = 1 }

@@ -71,7 +71,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\benchmark_dot.p
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\summarize_dot.ps1
 ```
 
-Script đo sinh đầu vào theo seed 42, chạy 5 lượt cho mỗi cấu hình và ghi 60 dòng vào `build/benchmark_raw.csv`. Script tổng hợp đọc file đó để tạo `build/benchmark_summary.csv` với 12 dòng. Có thể chạy riêng script tổng hợp khi file số đo gốc đã có. Bản số liệu dùng cho báo cáo và môi trường đo nằm trong [results](project1_vector_dot/results/benchmark_notes.md).
+Script đo sinh đầu vào theo seed 42, chạy 5 lượt cho mỗi cấu hình và ghi 100 dòng vào `build/benchmark_raw.csv`. Script tổng hợp đọc file đó để tạo `build/benchmark_summary.csv` với 20 dòng. Để vẽ ba biểu đồ của lượt đo mới, chạy `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\script\plot_dot.ps1 -SummaryPath .\build\benchmark_summary.csv`. Có thể chạy riêng script tổng hợp khi file số đo gốc đã có. Bản số liệu dùng cho báo cáo và môi trường đo nằm trong [results](project1_vector_dot/results/benchmark_notes.md).
+
+Để vẽ lại từ CSV đã lưu trong `results/`, chạy từ thư mục `project1_vector_dot`. Ba hình chung dùng năm kích thước từ 100 nghìn đến 5 triệu. Hình 100 triệu dùng bộ số đo riêng với dữ liệu sinh trong RAM. Các ảnh PNG được ghi vào `build/`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\script\plot_dot.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\script\plot_dot_100m.ps1
+```
+
 
 ## Project 2: Sàng số nguyên tố phân đoạn (`project2_segmented_sieve`)
 
@@ -120,4 +128,3 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project2_segmented_sie
 Bộ test đối chiếu danh sách và số lượng nguyên tố của ba phiên bản trên ca nhỏ, rồi kiểm tra số đếm ở `N` lớn. Script benchmark tự build cả ba bản với `-std=c++17 -O2 -fopenmp -Wall -Wextra`. Ma trận mặc định dùng ba giá trị `N` là 1 triệu, 10 triệu và 50 triệu, ba kích thước segment và các mức 1, 2, 4, 8 luồng yêu cầu. Bản OpenMP chạy theo lịch `dynamic` hiện có. Mỗi cấu hình có một lượt khởi động và 5 lượt ghi vào CSV.
 
 Các lệnh ghi kết quả của lượt chạy mới vào `project2_segmented_sieve/build/`. Bộ số liệu dùng cho báo cáo nằm trong `project2_segmented_sieve/results/benchmark_dynamic_*.csv`. Cột `threads` ghi số luồng yêu cầu. `compute_ms` đo trọn lời gọi hàm đếm, gồm cấp phát và sinh nguyên tố cơ sở với bản phân đoạn. Speedup của OpenMP dùng median của bản phân đoạn tuần tự cùng `N` và segment làm mốc. Efficiency chia speedup cho số luồng yêu cầu. [Môi trường và số đo](project2_segmented_sieve/results/benchmark_notes.md)
-
