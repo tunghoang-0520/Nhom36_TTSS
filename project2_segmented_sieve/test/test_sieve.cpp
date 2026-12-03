@@ -13,6 +13,8 @@ struct SmallCase {
     std::vector<std::int64_t> expected;
 };
 
+constexpr int thread_counts[] = {1, 2, 4, 8};
+
 bool report(const char* name, bool passed) {
     std::cout << (passed ? "PASS" : "FAIL") << " | " << name << '\n';
     return passed;
@@ -54,6 +56,32 @@ bool check_large_count(std::int64_t n, std::int64_t segment_size, std::int64_t e
     return passed;
 }
 
+bool check_openmp_small_case(const SmallCase& test, int threads) {
+    const auto expected_count = static_cast<std::int64_t>(test.expected.size());
+    std::vector<std::int64_t> primes{-1};
+    const auto list_count = segmented_sieve_omp(test.n, test.segment_size, threads, &primes);
+    const auto count_only = segmented_sieve_omp(test.n, test.segment_size, threads);
+    const bool list_matches = primes == test.expected;
+    const bool passed = list_matches && list_count == expected_count && count_only == expected_count;
+    std::cout << (passed ? "PASS" : "FAIL") << " | OpenMP " << test.name
+              << ", requested threads=" << threads << '\n';
+    if (!passed) {
+        std::cout << "  Expected count=" << expected_count << ", list count=" << list_count
+                  << ", count-only=" << count_only << ", list matches=" << std::boolalpha
+                  << list_matches << '\n';
+    }
+    return passed;
+}
+
+bool check_openmp_large_count(std::int64_t n, std::int64_t segment_size, std::int64_t expected, int threads) {
+    const auto count = segmented_sieve_omp(n, segment_size, threads);
+    const bool passed = count == expected;
+    std::cout << (passed ? "PASS" : "FAIL") << " | OpenMP count for N=" << n
+              << ", segment=" << segment_size << ", expected=" << expected << ", actual=" << count
+              << ", requested threads=" << threads << '\n';
+    return passed;
+}
+
 template <typename ExpectedException, typename Operation>
 bool throws_expected(Operation operation) {
     try {
@@ -92,11 +120,20 @@ int main() {
     for (const auto& test : small_cases) {
         passed += check_small_case(test);
         ++total;
+        for (int threads : thread_counts) {
+            passed += check_openmp_small_case(test, threads);
+            ++total;
+        }
     }
 
     passed += check_large_count(1'000'000, 32'768, 78'498);
     passed += check_large_count(10'000'000, 65'536, 664'579);
     total += 2;
+    for (int threads : thread_counts) {
+        passed += check_openmp_large_count(1'000'000, 32'768, 78'498, threads);
+        passed += check_openmp_large_count(10'000'000, 65'536, 664'579, threads);
+        total += 2;
+    }
 
     passed += report("Segment crosses the 32-bit boundary", segment_crosses_int32_limit());
     passed += report("Zero segment size is rejected", throws_expected<std::invalid_argument>([] {
@@ -105,7 +142,13 @@ int main() {
     passed += report("Negative segment size is rejected", throws_expected<std::invalid_argument>([] {
         segmented_sieve_seq(30, -1);
     }));
-    total += 3;
+    passed += report("OpenMP rejects zero segment size", throws_expected<std::invalid_argument>([] {
+        segmented_sieve_omp(30, 0, 2);
+    }));
+    passed += report("OpenMP rejects negative segment size", throws_expected<std::invalid_argument>([] {
+        segmented_sieve_omp(30, -1, 2);
+    }));
+    total += 5;
 
     constexpr auto max_n = std::numeric_limits<std::int64_t>::max();
     passed += report("Basic count rejects INT64_MAX", throws_expected<std::length_error>([] {
