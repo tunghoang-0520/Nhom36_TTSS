@@ -106,3 +106,18 @@ cd project2_segmented_sieve
 .\build\sieve_omp.exe 10000000 32768 4
 ```
 
+### Kiểm thử, benchmark và biểu đồ
+
+Chạy từ thư mục gốc repo bằng Windows PowerShell 5.1, với MinGW `g++` hỗ trợ OpenMP trong `PATH`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project2_segmented_sieve\script\test_sieve.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project2_segmented_sieve\script\benchmark_sieve.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project2_segmented_sieve\script\summarize_sieve.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project2_segmented_sieve\script\plot_sieve.ps1
+```
+
+Bộ test đối chiếu danh sách và số lượng nguyên tố của ba phiên bản trên ca nhỏ, rồi kiểm tra số đếm ở `N` lớn. Script benchmark tự build cả ba bản với `-std=c++17 -O2 -fopenmp -Wall -Wextra`. Ma trận mặc định dùng ba giá trị `N` là 1 triệu, 10 triệu và 50 triệu, ba kích thước segment và các mức 1, 2, 4, 8 luồng yêu cầu. Bản OpenMP chạy theo lịch `dynamic` hiện có. Mỗi cấu hình có một lượt khởi động và 5 lượt ghi vào CSV.
+
+Các lệnh ghi kết quả của lượt chạy mới vào `project2_segmented_sieve/build/`. Bộ số liệu dùng cho báo cáo nằm trong `project2_segmented_sieve/results/benchmark_dynamic_*.csv`. Cột `threads` ghi số luồng yêu cầu. `compute_ms` đo trọn lời gọi hàm đếm, gồm cấp phát và sinh nguyên tố cơ sở với bản phân đoạn. Speedup của OpenMP dùng median của bản phân đoạn tuần tự cùng `N` và segment làm mốc. Efficiency chia speedup cho số luồng yêu cầu. [Môi trường và số đo](project2_segmented_sieve/results/benchmark_notes.md)
+
