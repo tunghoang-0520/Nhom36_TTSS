@@ -36,15 +36,5 @@
 - Kiểm chứng: TV3 chạy hai bản trên cùng file thử, thấy kết quả tích vô hướng khớp, rồi xác nhận mỗi cấu hình có 5 lượt trong CSV cuối. Codex đối chiếu hai file trong `results/` với bản sinh trong `build/`, kiểm tra đủ 60 kết quả trong sai số `1e-6` và tính lại min, median, max, speedup, efficiency cho bảng 12 dòng từ CSV gốc.
 - Commit/issue liên quan: Nhánh `feat/p1-dot-benchmark`, mốc mã nguồn `1e06454`.
 
-### 4
-- Thời gian: 03/12/2026.
-- Người sử dụng: Nguyễn Thiện Nhân (TV3).
-- Công cụ: OpenAI Codex.
-- Mục đích: Khảo sát ảnh hưởng của kích thước đoạn đến thời gian chạy sàng phân đoạn tuần tự trong Project 2.
-- Phần AI hỗ trợ: Giải thích quan hệ giữa kích thước đoạn và bộ nhớ cache, viết script PowerShell để đo thời gian toàn chương trình, kiểm tra kết quả đếm, lưu CSV và hướng dẫn so sánh trung vị.
-- Phần TV3 thực hiện: Chạy chương trình trên máy AMD Ryzen 7 170 với đoạn 16, 32 và 64 KiB, thu số liệu cho hai giá trị N và kiểm tra số lượt của từng cấu hình.
-- Kết quả và kiểm chứng: CSV có 30 lượt đo, mỗi cấu hình có 5 lượt. Chương trình đếm được 664.579 số nguyên tố đến 10 triệu và 5.761.455 số nguyên tố đến 100 triệu. Đoạn 32 KiB có trung vị thấp nhất trong ba mức ở cả hai quy mô. Thí nghiệm đo thời gian toàn tiến trình và không thu thập số lần trượt cache.
-- Nhánh liên quan: `feat/p2-segment-benchmark`.
-
 ## Tuyên bố
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp.
