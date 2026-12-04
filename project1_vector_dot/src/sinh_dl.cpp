@@ -9,7 +9,7 @@
 int main(int argc, char* argv[]) {
     if (argc != 4) {
         std::cerr << "Usage: " << argv[0] << " <N> <seed> <file_output>\n";
-        std::cerr << "Example: " << argv[0] << " 1000000 42 data/vec_1M.txt\n";
+        std::cerr << "Example: " << argv[0] << " 1000000 42 build/vec_1M.txt\n";
         return 1;
     }
 
