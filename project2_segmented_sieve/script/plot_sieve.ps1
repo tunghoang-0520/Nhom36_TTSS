@@ -54,6 +54,11 @@ function Save-LineChart {
 
 $summary = @(Import-Csv -LiteralPath $SummaryPath)
 if (-not $summary) { throw 'No summary data found.' }
+$parallelMetrics = @(
+    @{ Field = 'compute_median_ms'; AxisTitle = 'Median compute time (ms)'; FileLabel = 'median' }
+    @{ Field = 'parallel_speedup'; AxisTitle = 'Speedup (x)'; FileLabel = 'speedup' }
+    @{ Field = 'parallel_efficiency_pct'; AxisTitle = 'Efficiency (%)'; FileLabel = 'efficiency' }
+)
 $environments = @($summary | Group-Object environment_id, compiler, build_flags, scope)
 for ($index = 0; $index -lt $environments.Count; $index++) {
     $rows = $environments[$index].Group
@@ -68,12 +73,18 @@ for ($index = 0; $index -lt $environments.Count; $index++) {
             "Sequential sieve comparison - $environmentId" "benchmark_compute$suffix.png" -LogScale
     }
 
-    $parallel = @($rows | Where-Object { $_.variant -eq 'segmented_omp' -and $_.parallel_speedup })
+    $parallel = @($rows | Where-Object { $_.variant -eq 'segmented_omp' })
     foreach ($config in ($parallel | Group-Object n, segment_size)) {
         $first = $config.Group[0]
         $series = @($config.Group | Select-Object *, @{Name='series'; Expression={$_.schedule}})
-        Save-LineChart $series threads parallel_speedup 'Requested threads (categorical)' 'Speedup (x)' `
-            "Parallel sieve N=$($first.n), B=$($first.segment_size) - $environmentId" `
-            "benchmark_speedup_n$($first.n)_b$($first.segment_size)$suffix.png"
+        $title = "Parallel sieve N=$($first.n), B=$($first.segment_size) - $environmentId"
+        foreach ($metric in $parallelMetrics) {
+            $field = $metric.Field
+            $metricRows = @($series | Where-Object { $_.$field })
+            if ($metricRows) {
+                $fileName = "benchmark_$($metric.FileLabel)_n$($first.n)_b$($first.segment_size)$suffix.png"
+                Save-LineChart $metricRows threads $field 'Requested threads (categorical)' $metric.AxisTitle $title $fileName
+            }
+        }
     }
 }
