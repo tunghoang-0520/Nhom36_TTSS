@@ -42,5 +42,3 @@ OpenMP 4 luồng chậm hơn bản tuần tự ở ba kích thước đầu. Spe
 ## Đợt đo mở rộng
 
 Bộ ban đầu có 60 lượt ở ba kích thước. Ngày 03/12/2026, đợt bổ sung dùng cùng quy trình đọc file văn bản và seed 42, thêm 40 lượt ở N = 2.000.000 và 5.000.000. Hai CSV hiện chứa 100 lượt và 20 cấu hình cho năm kích thước. Speedup 4 luồng lần lượt đạt 1,10× và 1,96× ở hai mức bổ sung. Ba biểu đồ chung được tạo từ bảng tổng hợp bằng `script/plot_dot.ps1`.
-
-Thử nghiệm riêng tại N = 100.000.000 sinh hai vector trong RAM với seed 42 trước khi đo hàm tính. [CSV riêng](dot_100m_compute_raw.csv) chứa 20 lượt. Median tuần tự là 106,17 ms và OpenMP 4 luồng là 42,94 ms (2,47×).
