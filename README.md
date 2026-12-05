@@ -58,3 +58,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\plot_sieve.ps1
 ```
 
 Benchmark tự build ba phiên bản và đo ở `N = 1.000.000`, `10.000.000` và `50.000.000`. Bản OpenMP dùng lịch `dynamic`. Ma trận có 48 cấu hình và **240 lượt đo**. Speedup OpenMP lấy bản phân đoạn tuần tự cùng `N` và segment làm mốc. [PCAM](project2_segmented_sieve/PCAM.md) · [Phương pháp và số đo](project2_segmented_sieve/results/benchmark_notes.md)
+
+Các lệnh trên tạo `build/benchmark_raw.csv`, `build/benchmark_summary.csv` và bốn ảnh `p2-speedup.png`, `p2-efficiency.png`, `p2-segment-seq.png`, `p2-segment-omp.png` trong `build/figures/`.
+
+### So sánh lịch static và dynamic
+
+Chạy thêm ba lệnh sau trong `project2_segmented_sieve/` để đo ở N = 50 triệu, segment 16.384 và 1, 2, 4, 8 luồng.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\benchmark_sieve.ps1 -CompareSchedules -Sizes 50000000 -SegmentSizes 16384
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\summarize_sieve.ps1 -InputPaths .\build\benchmark_schedule_raw.csv -OutputPath .\build\benchmark_schedule_summary.csv
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\plot_sieve.ps1 -SummaryPath .\build\benchmark_schedule_summary.csv
+```
+
+Đợt này tạo **50 lượt đo**, lưu hai CSV riêng và xuất `build/figures/p2-schedule.png`. Cả hai quy trình tạo CSV từ lượt chạy mới.
