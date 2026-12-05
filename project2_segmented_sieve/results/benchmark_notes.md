@@ -65,4 +65,22 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\project2_segmented_sie
 
 ## Mốc so sánh OpenMP
 
-Script tổng hợp lấy median của bản phân đoạn tuần tự chia cho median OpenMP tại cùng `N`, segment và môi trường đo để tính speedup. Efficiency (%) bằng `100 × speedup / số luồng yêu cầu`. Phân tích ảnh hưởng của lịch cần một đợt so sánh riêng khi có phương án phân công thứ hai.
+Script tổng hợp lấy median của bản phân đoạn tuần tự chia cho median OpenMP tại cùng `N`, segment và môi trường đo để tính speedup. Efficiency (%) bằng `100 × speedup / số luồng yêu cầu`.
+
+Với ma trận đầy đủ, `plot_sieve.ps1` tạo thêm `figures/p2-speedup.png` và `figures/p2-efficiency.png` trong thư mục xuất ảnh. Hai hình giữ segment 16.384 và lịch `dynamic`, mỗi đường ứng với một N. Thanh min–max của speedup lấy trung vị thời gian tuần tự chia lần lượt cho thời gian OpenMP lớn nhất và nhỏ nhất.
+
+Hai hình `figures/p2-segment-seq.png` và `figures/p2-segment-omp.png` nhóm theo N và dùng ba cỡ segment. Hình tuần tự lấy trung vị sàng cơ sở chia cho trung vị phân đoạn tuần tự. Hai đầu thanh min–max giữ trung vị sàng cơ sở cố định và chia lần lượt cho thời gian phân đoạn tuần tự lớn nhất và nhỏ nhất. Hình OpenMP dùng trung vị phân đoạn tuần tự cùng N và segment chia cho trung vị OpenMP 8 luồng với lịch `dynamic`.
+
+## So sánh lịch static và dynamic
+
+Chạy trong `project2_segmented_sieve/` để đo lại hai lịch tại N = 50 triệu, segment 16.384 và 1, 2, 4, 8 luồng yêu cầu.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\benchmark_sieve.ps1 -CompareSchedules -Sizes 50000000 -SegmentSizes 16384
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\summarize_sieve.ps1 -InputPaths .\build\benchmark_schedule_raw.csv -OutputPath .\build\benchmark_schedule_summary.csv
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\plot_sieve.ps1 -SummaryPath .\build\benchmark_schedule_summary.csv
+```
+
+Chế độ so sánh dùng cùng executable cho cả hai lịch. Executable được build với `schedule(runtime)` và chọn `static` hoặc `dynamic,1` trước khi khởi chạy mỗi lượt OpenMP. Mỗi cấu hình có một lượt khởi động và năm lượt ghi CSV. Hai lịch dùng chung mốc tuần tự đo trong đợt này. Lệnh vẽ chỉ xuất `build/figures/p2-schedule.png`. Đợt đo `dynamic` trong các bảng trước dùng executable và CSV riêng.
+
+Số liệu trên slide lấy từ đợt đo ngày 05/12/2026 trên máy TV2, với chế độ `-CompareSchedules` trong working tree trên nền `d99e734`. Bộ lưu có 50 lượt đo cho 10 cấu hình. [CSV gốc](benchmark_schedule_raw.csv) · [CSV tổng hợp](benchmark_schedule_summary.csv)
