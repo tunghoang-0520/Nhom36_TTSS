@@ -39,7 +39,11 @@ std::int64_t sieve_segments_omp(
     #pragma omp parallel num_threads(num_threads) reduction(+:count)
     {
         std::vector<std::uint8_t> is_prime;
+        #ifdef SIEVE_BENCHMARK_RUNTIME_SCHEDULE
+        #pragma omp for schedule(runtime)
+        #else
         #pragma omp for schedule(dynamic)
+        #endif
         for (std::int64_t s = 0; s < num_segments; ++s) {
             const std::int64_t L = 2 + s * segment_size;
             const std::int64_t length = std::min(segment_size, N - L + 1);
