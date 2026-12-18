@@ -110,5 +110,15 @@
 - Commit/issue liên quan: `dcccd9b` (`test(p2): verify all three sieve variants`) và `950211f` (`bench(p2): add reproducible sieve benchmark`) trên nhánh `bench/p2-sieve-integration`.
 - PR liên quan: #15 (`bench(p2): add reproducible benchmarks and tests for all three sieve variants`), đã merge ở `8727d92`.
 
+### 8
+- Thời gian: 18/12/2026
+- Người sử dụng: Trần Quang Hiển (TV2)
+- Công cụ: Codex
+- Mục đích: Tái lập khảo sát kích thước đoạn và cache ở mục 2.7.2 của báo cáo.
+- Tóm tắt yêu cầu: Đo bổ sung quanh dung lượng cache L1, phân tích kết quả, đưa công cụ đo và vẽ vào mã nguồn Project 2, cập nhật README để người khác chạy lại.
+- Phần đã sử dụng: Hai script Python `measure_sieve_cache.py` và `plot_sieve_cache.py`, hai CSV gốc, hướng dẫn chạy và ghi chú phương pháp. Script gọi chương trình đo C++ của nhóm, xuất thống kê, hai biểu đồ SVG và dữ liệu TikZ.
+- Điều chỉnh khi tích hợp: Tự xác định thư mục dự án, kiểm tra loại lõi, khôi phục cấu hình CPU trước khi chạy OpenMP và lưu riêng lượt đo mới. Giữ nguyên ba thuật toán sàng. Phần nhận xét chỉ suy luận về cache từ thời gian.
+- Kiểm chứng: Bộ test C++ đạt 52/52. Đo lại đủ 216 lượt tuần tự và 54 lượt OpenMP với thứ tự cấu hình khớp CSV gốc. Mọi lượt đếm đúng 3.001.134 số nguyên tố. Đã xem hai SVG và kiểm tra SHA-256 của dữ liệu TikZ tạo từ CSV gốc trùng tệp trong báo cáo. Đã thử các trường hợp thiếu lượt, trùng lượt, sai số đếm, thời gian không hợp lệ và ghi đè dữ liệu.
+
 ## Tuyên bố
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp.

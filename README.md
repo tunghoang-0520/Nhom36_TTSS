@@ -72,3 +72,30 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\plot_sieve.ps1 
 ```
 
 Đợt này tạo **50 lượt đo**, lưu hai CSV riêng và xuất `build/figures/p2-schedule.png`. Cả hai quy trình tạo CSV từ lượt chạy mới.
+
+### Khảo sát kích thước đoạn và cache (mục 2.7.2)
+
+Chạy trong `project2_segmented_sieve/`. Phần này dùng Python 3.10 trở lên, chỉ cần thư viện chuẩn.
+
+**Vẽ lại từ số liệu báo cáo.** Lệnh sau đọc 216 lượt tuần tự và 54 lượt OpenMP trong `results/`. Có thể chạy trên máy không có hai loại lõi hoặc chưa cài trình biên dịch C++.
+
+```powershell
+python -B .\script\plot_sieve_cache.py
+```
+
+Mở `build/cache_report/p2-cache-seq.svg` và `p2-cache-omp8.svg` bằng trình duyệt. Cùng thư mục có `cache_summary.csv` (30 cấu hình) và `so_lieu_cache.tex` cho Hình 2.4. Để kiểm tra nhanh, ở 8 luồng, trung vị tại 16 và 32 KiB lần lượt là 19,1132 và 17,7297 ms. Kết quả được tính từ cùng đợt đo bổ sung.
+
+**Đo lại trên máy có lõi P và E.** Cần Windows x64, Python 64-bit và MinGW-w64 `g++` hỗ trợ OpenMP trong `PATH`. Chạy lệnh đầu để xem các CPU logic được phép dùng.
+
+```powershell
+python -B .\script\measure_sieve_cache.py --list-cpus
+```
+
+Chọn một CPU thuộc nhóm `EfficiencyClass` cao hơn cho P và một CPU thuộc nhóm thấp hơn cho E. Ví dụ trên i5-12450H của nhóm dùng CPU 2 và 8. Nếu máy chỉ có một nhóm, dùng lệnh vẽ từ CSV đã lưu ở trên.
+
+```powershell
+python -B .\script\measure_sieve_cache.py --p-cpu 2 --e-cpu 8
+python -B .\script\plot_sieve_cache.py --input .\build\cache --output .\build\cache_new
+```
+
+Lệnh đo tự biên dịch chương trình, kiểm tra số đếm và ghi hai CSV cùng `environment.json` vào `build/cache/`. Để chạy lần nữa, thêm `--output .\build\cache_2` vào lệnh đo và đổi `--input` ở lệnh vẽ thành cùng đường dẫn. Chọn thư mục xuất hình khác nếu muốn giữ cả hai lần vẽ. Thời gian đo lại phụ thuộc máy và tải nền. Xem [phương pháp và giới hạn của phép đo](project2_segmented_sieve/results/benchmark_notes.md#cache).

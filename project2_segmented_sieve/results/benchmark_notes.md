@@ -84,3 +84,22 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\plot_sieve.ps1 
 Chế độ so sánh dùng cùng executable cho cả hai lịch. Executable được build với `schedule(runtime)` và chọn `static` hoặc `dynamic,1` trước khi khởi chạy mỗi lượt OpenMP. Mỗi cấu hình có một lượt khởi động và năm lượt ghi CSV. Hai lịch dùng chung mốc tuần tự đo trong đợt này. Lệnh vẽ chỉ xuất `build/figures/p2-schedule.png`. Đợt đo `dynamic` trong các bảng trước dùng executable và CSV riêng.
 
 Số liệu trên slide lấy từ đợt đo ngày 05/12/2026 trên máy TV2, với chế độ `-CompareSchedules` trong working tree trên nền `d99e734`. Bộ lưu có 50 lượt đo cho 10 cấu hình. [CSV gốc](benchmark_schedule_raw.csv) · [CSV tổng hợp](benchmark_schedule_summary.csv)
+
+<a id="cache"></a>
+
+## Khảo sát cỡ đoạn và bộ nhớ đệm ngày 18/12/2026
+
+Đợt bổ sung ở mục 2.7.2 dùng máy TV2 i5-12450H và mã nguồn C++ tại `08a5b8c`. Biên dịch `script/benchmark_sieve.cpp` cùng ba tệp `src/sieve_*.cpp` bằng g++ 14.2.0 với `-std=c++17 -O2 -fopenmp -Wall -Wextra`. Xem [lệnh vẽ và đo lại](../../README.md#khảo-sát-kích-thước-đoạn-và-cache-mục-272).
+
+| Dữ liệu gốc | Cách chạy | Cỡ đoạn (KiB) | Số lượt |
+|---|---|---|---:|
+| [Tuần tự](sieve_cache_seq.csv) | Mỗi tiến trình chạy trên CPU logic 2 (lõi P) hoặc 8 (lõi E) | 8, 16, 24, 32, 40, 48, 64, 128, 256, 512, 1024, 2048 | 216 |
+| [OpenMP](sieve_cache_omp8.csv) | Yêu cầu 8 luồng, lịch `dynamic`, không cố định lõi | 16, 24, 32, 40, 48, 64 | 54 |
+
+Mỗi đợt khởi tạo bộ sinh số giả ngẫu nhiên với seed 36. Các cấu hình được xáo trộn lại ở mỗi vòng. Vòng 0 để khởi động, các vòng 1–9 được lưu trong CSV. Mỗi lượt khởi chạy một tiến trình mới. Cột `run` xác định vòng, `order` là vị trí trong vòng. Mỗi phần tử của đoạn dùng một byte. Mọi lượt đều đếm đúng 3.001.134 số nguyên tố đến 50.000.000.
+
+Thời gian `compute_ms` gồm tạo danh sách nguyên tố cơ sở, cấp phát, sàng và đếm. Điểm trên biểu đồ là trung vị, thanh dọc thể hiện khoảng nhỏ nhất đến lớn nhất. Tỷ lệ thay đổi bằng `100 × (trung vị sau / trung vị trước − 1)` từ số đo chưa làm tròn. Số vòng nhanh hoặc chậm hơn được tính bằng cách ghép theo `run` trong cùng đợt. Giữ riêng bộ này với 240 lượt ban đầu và 50 lượt so sánh lịch.
+
+Trong `cache_summary.csv`, `segments` là số đoạn K. Với mỗi số nguyên tố q có q² ≤ N, vòng lặp xét q từ đoạn chứa q² đến đoạn cuối. Tổng số lần tìm bội đầu (`starts`) là tổng của `K - (q*q - 2) // B`. Tổng số lần gạch bội (`stores`) là tổng của `N // q - q + 1`, gồm cả bội đã gạch. Hai đại lượng được tính từ thuật toán và loại trừ bước tạo nguyên tố cơ sở.
+
+Windows ghi nhận L1 dữ liệu 48 KiB trên lõi P, 32 KiB trên lõi E, dòng cache 64 byte. Khảo sát đo thời gian trên một lõi mỗi loại. Chưa đo trực tiếp số lần trượt cache hoặc kiểm soát xung nhịp. Kết quả không xác định được riêng phần thời gian do trượt cache gây ra.
