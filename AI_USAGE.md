@@ -120,5 +120,16 @@
 - Điều chỉnh khi tích hợp: Tự xác định thư mục dự án, kiểm tra loại lõi, khôi phục cấu hình CPU trước khi chạy OpenMP và lưu riêng lượt đo mới. Giữ nguyên ba thuật toán sàng. Phần nhận xét chỉ suy luận về cache từ thời gian.
 - Kiểm chứng: Bộ test C++ đạt 52/52. Đo lại đủ 216 lượt tuần tự và 54 lượt OpenMP với thứ tự cấu hình khớp CSV gốc. Mọi lượt đếm đúng 3.001.134 số nguyên tố. Đã xem hai SVG và kiểm tra SHA-256 của dữ liệu TikZ tạo từ CSV gốc trùng tệp trong báo cáo. Đã thử các trường hợp thiếu lượt, trùng lượt, sai số đếm, thời gian không hợp lệ và ghi đè dữ liệu.
 
+### 9
+- Thời gian: 20/12/2026
+- Người sử dụng: Nguyễn Thiện Nhân (TV3)
+- Công cụ/mô hình: Antigravity
+- Mục đích: Mở rộng ma trận benchmark Project 1 thêm cấu hình OpenMP 8 luồng, chạy lại trọn bộ lượt đo thống nhất, vẽ lại biểu đồ và cập nhật phần báo cáo của TV3.
+- Prompt hoặc tóm tắt prompt: Cập nhật nhánh `main`, sửa script benchmark/plot Project 1 để bổ sung OpenMP 8 luồng (không sửa mã của thành viên khác), chạy lại toàn bộ lượt đo, xuất kết quả/biểu đồ/nhận xét mới và đồng bộ báo cáo LaTeX.
+- Kết quả: Cập nhật `project1_vector_dot/script/benchmark_dot.ps1`, `plot_dot.ps1`, `test_dot.ps1`, bộ số liệu `results/benchmark_raw.csv` (125 lượt), `results/benchmark_summary.csv` (25 cấu hình), `results/benchmark_notes.md`, dòng mô tả ma trận Project 1 trong `README.md` và phần báo cáo của TV3 tại kho `bao-cao-ttss`.
+- Phần đã sử dụng: Thêm cấu hình `threads = 8` vào `$configs` trong `benchmark_dot.ps1`, thêm `'OMP 8'` vào thứ tự series trong `plot_dot.ps1`, sửa lỗi lấy mảng phần tử khi `PATH` có nhiều `g++.exe` (`Select-Object -First 1`) trong `test_dot.ps1` và `benchmark_dot.ps1`, cập nhật thuyết minh số đo mới.
+- Chỉnh sửa của nhóm: Giữ nguyên toàn bộ mã nguồn C++ của Project 1 và toàn bộ mã/dữ liệu Project 2; chạy lại toàn bộ 125 lượt trong cùng một đợt đo trên máy TV3 (Ryzen 7 170, WinLibs GCC 16.2.0, `-O3 -std=c++17 -fopenmp`, `_OPENMP=202111`) để mốc tuần tự và các mức luồng 1, 2, 4, 8 cùng điều kiện.
+- Kiểm chứng: Biên dịch sạch ba tệp thực thi không cảnh báo; chạy `test_dot.ps1` đạt 16/16; chạy trọn bộ `benchmark_dot.ps1` hoàn tất 125/125 lượt khớp sai số `<= 1e-6`; đối chiếu `summarize_dot.ps1` (25 dòng) với `benchmark_raw.csv`; kiểm tra trực quan 3 ảnh PNG xuất bởi `plot_dot.ps1` và kiểm tra trực quan `main.pdf` sau biên dịch XeLaTeX.
+
 ## Tuyên bố
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp.

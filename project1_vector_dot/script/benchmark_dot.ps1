@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $projectDir = Split-Path -Parent $PSScriptRoot
 $buildDir = Join-Path $projectDir 'build'
 
-$mingwBin = Split-Path -Parent (Get-Command g++ -CommandType Application).Source
+$mingwBin = Split-Path -Parent (Get-Command g++ -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $env:Path = "$mingwBin;$env:Path"
 
 $generator = Join-Path $buildDir 'sinh_dl.exe'
@@ -35,6 +35,7 @@ $configs = @(
     @{ variant = 'openmp';     threads = 1 }
     @{ variant = 'openmp';     threads = 2 }
     @{ variant = 'openmp';     threads = 4 }
+    @{ variant = 'openmp';     threads = 8 }
 )
 
 $rows = foreach ($n in $sizes) {

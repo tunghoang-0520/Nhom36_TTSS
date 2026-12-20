@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [string]$SummaryPath,
     [string]$OutputDirectory
@@ -34,7 +34,7 @@ function Save-ColumnChart {
         $heading = $chart.Titles.Add($Title)
         $heading.Font = New-Object Drawing.Font("Segoe UI", 16)
         $xValues = @($Rows | ForEach-Object { [long]$_.$XField } | Sort-Object -Unique)
-        foreach ($group in ($Rows | Group-Object series | Sort-Object { if ($XField -eq 'threads') { [long]$_.Group[0].n } else { [array]::IndexOf(@('Sequential', 'OMP 1', 'OMP 2', 'OMP 4'), $_.Name) } })) {
+        foreach ($group in ($Rows | Group-Object series | Sort-Object { if ($XField -eq 'threads') { [long]$_.Group[0].n } else { [array]::IndexOf(@('Sequential', 'OMP 1', 'OMP 2', 'OMP 4', 'OMP 8'), $_.Name) } })) {
             $series = $chart.Series.Add($group.Name)
             $series.ChartType = 'Column'
             $series.IsValueShownAsLabel = $true

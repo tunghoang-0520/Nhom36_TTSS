@@ -34,7 +34,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\summarize_dot.p
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\script\plot_dot.ps1 -SummaryPath .\build\benchmark_summary.csv
 ```
 
-Ma trận mặc định dùng `N = 100.000`, `500.000`, `1.000.000`, `2.000.000` và `5.000.000`. Mỗi mốc có bản tuần tự và OpenMP 1, 2, 4 luồng, mỗi cấu hình 5 lượt. Tổng cộng **100 lượt**. Chạy `plot_dot.ps1` với tham số mặc định để vẽ lại từ CSV đã lưu. [PCAM](project1_vector_dot/PCAM.md) · [Phương pháp và số đo](project1_vector_dot/results/benchmark_notes.md)
+Ma trận mặc định dùng `N = 100.000`, `500.000`, `1.000.000`, `2.000.000` và `5.000.000`. Mỗi mốc có bản tuần tự và OpenMP 1, 2, 4, 8 luồng, mỗi cấu hình 5 lượt. Tổng cộng **125 lượt**. Chạy `plot_dot.ps1` với tham số mặc định để vẽ lại từ CSV đã lưu. [PCAM](project1_vector_dot/PCAM.md) · [Phương pháp và số đo](project1_vector_dot/results/benchmark_notes.md)
 
 ## Project 2 · Sàng số nguyên tố phân đoạn
 

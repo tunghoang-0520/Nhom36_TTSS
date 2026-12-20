@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $build = Join-Path $project 'build'
 $binary = Join-Path $build 'test_dot.exe'
-$compiler = (Get-Command g++ -CommandType Application -ErrorAction Stop).Source
+$compiler = (Get-Command g++ -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 & $compiler -std=c++17 -O3 -Wall -Wextra -DNDEBUG -fopenmp (
